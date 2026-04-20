@@ -21,30 +21,42 @@ const Cube = () => {
     // 🖥️ Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio); // 🔥 sharper textures
+
     mountRef.current.appendChild(renderer.domElement);
 
-    // 💡 Light
-    const light = new THREE.DirectionalLight(0xffffff, 1);
-    light.position.set(2, 2, 5);
-    scene.add(light);
+    // 💡 Light (IMPORTANT for MeshStandardMaterial)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+    directionalLight.position.set(2, 2, 5);
+    scene.add(directionalLight);
 
     // 🖼️ Texture Loader
     const loader = new THREE.TextureLoader();
 
-    // 👉 6 textures (one for each face)
+    // 🔥 Fix texture quality (VERY IMPORTANT)
+    const loadTexture = (path) => {
+      const tex = loader.load(path);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    };
+
+    // 👉 6 textures (make sure names match EXACTLY in public folder)
     const materials = [
-      new THREE.MeshStandardMaterial({ map: loader.load("/textures/img1.jpg") }), // right
-      new THREE.MeshStandardMaterial({ map: loader.load("/textures/img2.jpg") }), // left
-      new THREE.MeshStandardMaterial({ map: loader.load("/textures/img3.jpg") }), // top
-      new THREE.MeshStandardMaterial({ map: loader.load("/textures/img4.jpg") }), // bottom
-      new THREE.MeshStandardMaterial({ map: loader.load("/textures/img5.jpg") }), // front
-      new THREE.MeshStandardMaterial({ map: loader.load("/textures/img6.jpg") }), // back
+      new THREE.MeshStandardMaterial({ map: loadTexture("/textures/image1.png") }),
+      new THREE.MeshStandardMaterial({ map: loadTexture("/textures/image2.png") }),
+      new THREE.MeshStandardMaterial({ map: loadTexture("/textures/image3.png") }),
+      new THREE.MeshStandardMaterial({ map: loadTexture("/textures/image4.png") }),
+      new THREE.MeshStandardMaterial({ map: loadTexture("/textures/image5.png") }),
+      new THREE.MeshStandardMaterial({ map: loadTexture("/textures/image6.png") }),
     ];
 
     // 🧱 Cube geometry
     const geometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
 
-    // 🎯 Apply 6 materials
+    // 🎯 Cube mesh
     const cube = new THREE.Mesh(geometry, materials);
     scene.add(cube);
 
@@ -60,12 +72,15 @@ const Cube = () => {
 
     animate();
 
-    // 📱 Resize
+    // 📱 Resize fix
     const handleResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
 
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setSize(width, height);
     };
 
     window.addEventListener("resize", handleResize);
